@@ -2,6 +2,8 @@ _当前版本：2.2 [WIP]_
 
 为了保证可读性，演示代码以 YAML 风格书写，但实际的数据文件都是 JSON 格式。
 
+所有 UUID 全部是短格式（无短划线）。如无特别说明，`Milliseconds` 表示毫秒精度的 Unix Epoch 时间。
+
 ## `players.json`
 
 包含全部玩家的服务器账号信息。
@@ -11,14 +13,14 @@ _version: '2.2'
 _update: Milliseconds  # 数据更新时间
 players:
   - uuid: UuidShort
-    name: string
+    name: string  # 玩家当前的名称（Profile ID）
     names:
       - name: string
         changedToAt: Milliseconds?  # 如果是初始名称则没有这个字段
       - ...
-    time_start: Milliseconds
-    time_last: Milliseconds
-    time_lived: Seconds
+    time_start: Milliseconds  # 玩家入服时间
+    time_last: Milliseconds  # 玩家最后一次上线时间（下同）
+    time_lived: Seconds  # 玩家累计服务器在线的秒数（下同）
     banned: boolean
   - ...
 ```
@@ -36,15 +38,15 @@ players:
     time_last: Milliseconds
     time_lived: Seconds
     banned: boolean
-    stats:
-    achievements:
-    advancements:
+    stats: Dict  # 统计数据（详见后文）
+    achievements: Dict  # 成就数据，更新 1.12 后不再存在
+    advancements: Dict  # 进度数据
   - ...
 ```
 
 ## `player/*.json`
 
-包含玩家的全部历史统计数据。会被 Gzip 压缩，所以实际文件名会是 `*.json.gz`。`*` 表示对应玩家的 UUID（短版）。
+包含玩家的全部历史统计数据。会被 Gzip 压缩，所以实际文件名会是 `*.json.gz`。`*` 表示对应玩家的 UUID。
 
 ```yaml
 _version: '2.2'
@@ -55,11 +57,20 @@ data:
     time_last: Milliseconds
     time_lived: Seconds
     banned: boolean
-    stats:
-    achievements:
-    advancements:
+    stats: Dict  # 统计数据（详见后文）
+    achievements: Dict  # 成就数据，更新 1.12 后不再存在
+    advancements: Dict  # 进度数据
   ...
 ```
+
+## `stats`
+
+为了压缩数据体积，MC 原生的字段名经过裁剪。所有字段的 `stat.` 前缀被移除，所有方块、物品的 `minecraft.` 前缀被移除。
+
+例如：
+
+- `{"stat.jump": 233}` 被裁剪为 `{"jump": 233}`
+- `{"stat.mineBlock.minecraft.dirt": 666}` 被裁剪为 `{"mineBlock.dirt": 666}`
 
 ## FAQ
 
